@@ -5515,53 +5515,32 @@ function getMachineId(){
   }
   return id;
 }
-function licHash(s){
-  let h = 5381;
-  for(let i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) | 0; }
-  return Math.abs(h).toString(36).toUpperCase().padStart(8, '0');
-}
 /** Lọc ký tự ẩn / gạch unicode khi copy từ Zalo */
 function licCleanKey(key){
   return String(key || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, '-').toUpperCase().replace(/[^A-Z0-9-]/g, '');
 }
-function licCleanMid(mid){
-  return String(mid || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, '-').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+function rrAskLic(key, mid){
+  return rrApi('checkLic', { key: key, mid: mid }).then(v => (v && typeof v.ok === 'boolean') ? v : {ok:false, why:'net'}).catch(() => ({ok:false, why:'net'}));
 }
-/** Key khóa 1 máy / 1 năm: KH1-YYYYMMDD-XXXXXXXX */
-function genKey(mid, expYmd){
-  const secret = 'HUONG2026TCT';
-  const midU = licCleanMid(mid);
-  if(expYmd){
-    const exp = String(expYmd).replace(/[^0-9]/g, '').slice(0, 8);
-    return 'KH1-' + exp + '-' + licHash(midU + '|' + exp + '|' + secret);
-  }
-  return 'KH-' + licHash(midU + secret);
-}
-function licParseKey(key, mid){
-  const k = licCleanKey(key);
-  const midU = licCleanMid(mid);
-  const m1 = k.match(/^KH1-(\d{8})-([A-Z0-9]{8})$/);
-  if(m1){
-    if(k !== genKey(midU, m1[1])) return {ok:false, why:'wrong'};
-    const exp = new Date(+m1[1].slice(0,4), +m1[1].slice(4,6)-1, +m1[1].slice(6,8));
-    const today = new Date(); today.setHours(0,0,0,0);
-    if(today > exp) return {ok:false, why:'expired', exp: m1[1]};
-    return {ok:true, exp: m1[1], left: Math.ceil((exp - today)/86400000), key: k};
-  }
-  if(k === genKey(midU)) return {ok:true, exp: null, left: 9999, key: k};
-  return {ok:false, why:'wrong'};
+function rrLicMsg(v){
+  if(v && v.why === 'expired') return 'Mã đã hết hạn.';
+  if(v && v.why === 'net') return 'Không kết nối được. Thử lại.';
+  return 'Mã không đúng hoặc không khớp máy này.';
 }
 function rrShowUnlock(mid, title, errText){
   document.body.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#f5f5f5"><div style="text-align:center;padding:40px;background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.1);max-width:420px"><div style="font-size:3rem;margin-bottom:12px">⏰</div><h2 style="color:#d32f2f;margin:0 0 12px">${title}</h2><p style="color:#555;margin:0 0 16px">${errText}</p><div style="background:#f9f9f9;border-radius:10px;padding:16px;margin:16px 0;text-align:left"><p style="margin:0 0 6px;font-size:.85rem;color:#888">Mã máy của bạn:</p><p style="margin:0;font-family:monospace;font-size:1.2rem;font-weight:700;color:#1a237e;letter-spacing:1px;user-select:all">${mid}</p></div><div style="margin:12px 0"><input id="keyInput" type="text" placeholder="Nhập mã kích hoạt (1 máy / 1 năm)..." style="width:100%;padding:10px;border:2px solid #ddd;border-radius:8px;font-size:1rem;box-sizing:border-box;text-align:center;letter-spacing:1px"><button id="keyBtn" style="margin-top:8px;width:100%;padding:10px;background:#d32f2f;color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer">Kích hoạt</button><p id="keyErr" style="color:#d32f2f;font-size:.85rem;margin:6px 0 0;display:none">Mã kích hoạt không đúng hoặc không khớp máy này!</p></div><hr style="border:none;border-top:1px solid #eee;margin:16px 0"><p style="margin:0 0 4px"><b>Cần sử dụng tiếp?</b></p><p style="margin:4px 0"><a href="https://zalo.me/0328878297" style="color:#d32f2f;font-size:1.2rem;font-weight:700;text-decoration:none">💬 Liên hệ Zalo 0328.878.297</a></p><p style="color:#888;font-size:.85rem;margin-top:4px">Gửi mã máy để nhận mã kích hoạt khóa 1 máy / 1 năm.</p></div></div>`;
   document.getElementById('keyBtn').addEventListener('click', () => {
+    const btn = document.getElementById('keyBtn');
     const inp = licCleanKey(document.getElementById('keyInput').value);
     document.getElementById('keyInput').value = inp;
-    const v = licParseKey(inp, mid);
-    if(v.ok){ localStorage.setItem('smarttax_key', v.key || inp); location.reload(); }
-    else {
-      document.getElementById('keyErr').style.display = 'block';
-      document.getElementById('keyErr').textContent = v.why === 'expired' ? 'Mã đã hết hạn sử dụng 1 năm.' : 'Mã kích hoạt không đúng hoặc không khớp máy này!';
-    }
+    const err = document.getElementById('keyErr');
+    btn.disabled = true; btn.textContent = 'Đang kiểm tra...';
+    rrAskLic(inp, mid).then(v => {
+      if(v.ok){ localStorage.setItem('smarttax_key', inp); location.reload(); return; }
+      btn.disabled = false; btn.textContent = 'Kích hoạt';
+      err.style.display = 'block';
+      err.textContent = rrLicMsg(v);
+    });
   });
   document.getElementById('keyInput').addEventListener('keydown', e => { if(e.key === 'Enter') document.getElementById('keyBtn').click(); });
 }
@@ -5573,7 +5552,7 @@ function rrShowMidChip(mid, note, opts){
   chip.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:9998;background:#1a237e;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:min(92vw,320px);font-family:Be Vietnam Pro,Arial,sans-serif';
   let html = '<div style="font-size:.75rem;opacity:.85;margin-bottom:4px">' + (note || 'Mã máy') + '</div><div style="font-family:Consolas,monospace;font-weight:700;letter-spacing:1px;user-select:all;font-size:1rem;margin-bottom:8px">' + mid + '</div><button type="button" id="rrMidCopy" style="width:100%;padding:8px;border:0;border-radius:8px;background:#fff;color:#1a237e;font-weight:700;cursor:pointer">Sao chép mã máy</button>';
   if(allowKey){
-    html += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25)"><input id="rrMidKey" type="text" placeholder="Dán mã kích hoạt KH1-…" style="width:100%;padding:8px;border:0;border-radius:8px;font-size:.85rem;box-sizing:border-box;text-align:center;letter-spacing:.5px;margin-bottom:6px"><button type="button" id="rrMidAct" style="width:100%;padding:8px;border:0;border-radius:8px;background:#ffc107;color:#1a237e;font-weight:700;cursor:pointer">Kích hoạt</button><p id="rrMidErr" style="display:none;margin:6px 0 0;font-size:.75rem;color:#ffcdd2;text-align:center"></p></div>';
+    html += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25)"><input id="rrMidKey" type="text" placeholder="Dán mã kích hoạt KH1-…" autocomplete="off" spellcheck="false" style="width:100%;padding:8px;border:0;border-radius:8px;font-size:.95rem;font-weight:700;box-sizing:border-box;text-align:center;letter-spacing:0;margin-bottom:6px;background:#fff;color:#1a237e;caret-color:#1a237e"><button type="button" id="rrMidAct" style="width:100%;padding:8px;border:0;border-radius:8px;background:#ffc107;color:#1a237e;font-weight:700;cursor:pointer">Kích hoạt</button><p id="rrMidErr" style="display:none;margin:6px 0 0;font-size:.75rem;color:#ffcdd2;text-align:center"></p></div>';
   }
   chip.innerHTML = html;
   document.body.appendChild(chip);
@@ -5586,30 +5565,23 @@ function rrShowMidChip(mid, note, opts){
   if(allowKey){
     const act = () => {
       const inpEl = chip.querySelector('#rrMidKey');
+      const btn = chip.querySelector('#rrMidAct');
       const inp = licCleanKey(inpEl.value);
       inpEl.value = inp;
       const err = chip.querySelector('#rrMidErr');
-      const v = licParseKey(inp, mid);
-      if(v.ok){ localStorage.setItem('smarttax_key', v.key || inp); location.reload(); return; }
-      err.style.display = 'block';
-      err.textContent = v.why === 'expired' ? 'Mã đã hết hạn.' : 'Mã không đúng hoặc không khớp máy này.';
+      btn.disabled = true; btn.textContent = 'Đang kiểm tra...';
+      rrAskLic(inp, mid).then(v => {
+        if(v.ok){ localStorage.setItem('smarttax_key', inp); location.reload(); return; }
+        btn.disabled = false; btn.textContent = 'Kích hoạt';
+        err.style.display = 'block';
+        err.textContent = rrLicMsg(v);
+      });
     };
     chip.querySelector('#rrMidAct').addEventListener('click', act);
     chip.querySelector('#rrMidKey').addEventListener('keydown', e => { if(e.key === 'Enter') act(); });
   }
 }
-function checkTrial(){
-  const mid = getMachineId();
-  const savedKey = localStorage.getItem('smarttax_key');
-  if(savedKey){
-    const v = licParseKey(savedKey, mid);
-    if(v.ok) return true;
-    localStorage.removeItem('smarttax_key');
-    if(v.why === 'expired'){
-      rrShowUnlock(mid, 'Hết hạn 1 năm', 'Mã kích hoạt gắn máy này đã hết hạn 1 năm sử dụng. Gửi mã máy để gia hạn.');
-      return false;
-    }
-  }
+function rrBeginTrial(mid){
   const KEY = 'smarttax_trial_start';
   let start = localStorage.getItem(KEY);
   if(!start){ start = Date.now(); localStorage.setItem(KEY, start); }
@@ -5617,12 +5589,33 @@ function checkTrial(){
   const left = 30 - days;
   if(left <= 0){
     rrShowUnlock(mid, 'Hết hạn dùng thử', 'Phần mềm VANBANNGANHTHUE đã hết hạn dùng thử 30 ngày.');
-    return false;
+    return;
   }
   setTimeout(() => rrShowMidChip(mid, 'Bản dùng thử — còn ' + left + ' ngày · mã máy', {allowKey:true}), 400);
-  return true;
+  init();
 }
-document.addEventListener('DOMContentLoaded', () => { if(checkTrial()) init(); });
+function checkTrial(){
+  const mid = getMachineId();
+  const savedKey = localStorage.getItem('smarttax_key');
+  if(savedKey){
+    rrAskLic(savedKey, mid).then(v => {
+      if(v.ok){ init(); return; }
+      if(v.why === 'net'){
+        rrShowUnlock(mid, 'Không kiểm tra được mã', 'Mất kết nối. Tải lại trang để kiểm tra mã kích hoạt.');
+        return;
+      }
+      localStorage.removeItem('smarttax_key');
+      if(v.why === 'expired'){
+        rrShowUnlock(mid, 'Hết hạn 1 năm', 'Mã kích hoạt gắn máy này đã hết hạn 1 năm sử dụng. Gửi mã máy để gia hạn.');
+        return;
+      }
+      rrBeginTrial(mid);
+    });
+    return;
+  }
+  rrBeginTrial(mid);
+}
+document.addEventListener('DOMContentLoaded', () => { checkTrial(); });
 
 
 </script>
