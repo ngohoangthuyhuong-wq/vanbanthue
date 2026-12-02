@@ -5394,6 +5394,36 @@ function rrTabInvoices(ct) {
   });
 }
 
+function rrHostDuyet(ct) {
+  const mid = getMachineId();
+  const box = document.createElement('div');
+  box.id = 'rrHostDuyet';
+  ct.insertBefore(box, ct.firstChild);
+  rrApi('listChoDuyet', {mid: mid}).then(r => {
+    if (!r || r.ok !== true) { box.remove(); return; }
+    const groups = r.groups || [];
+    if (!groups.length) {
+      box.innerHTML = '<div style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:12px;margin-bottom:12px"><b>Chờ duyệt:</b> không có bản mới.</div>';
+      return;
+    }
+    let html = '<div style="background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:12px;margin-bottom:12px"><b>Chờ chị duyệt — ' + groups.length + ' văn bản</b>';
+    groups.forEach((g, i) => {
+      html += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #ffe082"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><b>' + esc(g.so) + '</b><div style="font-size:.85rem;color:#555">' + g.n + ' dòng · ' + esc(g.nguoi || '') + '</div></div><button type="button" class="btn sm rr-host-ok" data-i="' + i + '">✅ Duyệt</button></div></div>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+    $$('.rr-host-ok', box).forEach(btn => btn.addEventListener('click', () => {
+      const g = groups[parseInt(btn.dataset.i, 10)];
+      btn.disabled = true;
+      btn.textContent = 'Đang duyệt...';
+      rrApi('duyetVanBan', {mid: mid, so: g.so, nguoi: g.nguoi || ''}).then(v => {
+        if (v && v.ok) { btn.textContent = 'Đã duyệt ' + (v.n || 0) + ' dòng'; return; }
+        btn.disabled = false;
+        btn.textContent = '✅ Duyệt';
+      }).catch(() => { btn.disabled = false; btn.textContent = '✅ Duyệt'; });
+    }));
+  }).catch(() => box.remove());
+}
 function rrTabList(ct) {
   ct.innerHTML = '<p>⏳ Đang tải danh sách...</p>';
   rrLoadStatic().catch(() => null).then(data => {
@@ -5401,6 +5431,7 @@ function rrTabList(ct) {
   const groups = data ? rrDocGroups(data.vanban) : [];
   if(!db.vanban.length && !groups.length) {
     ct.innerHTML = '<div style="text-align:center;padding:40px"><p style="font-size:1.5rem">📂</p><p style="color:#888">Chưa có văn bản nào. Bấm tab <b>Upload văn bản</b> để bắt đầu.</p></div>';
+    rrHostDuyet(ct);
     return;
   }
   let html = '';
@@ -5453,6 +5484,7 @@ function rrTabList(ct) {
   html += '</div>';
   }
   ct.innerHTML = html;
+  rrHostDuyet(ct);
 
   $$('.rr-del', ct).forEach(btn => btn.addEventListener('click', () => {
     const idx = parseInt(btn.dataset.idx);
@@ -5476,12 +5508,7 @@ function rrTabList(ct) {
       if (hit) vb.ten_dn = String(hit.mst_mua) === String(vb.mst_dn) ? (hit.ten_mua || '') : (hit.ten_ban || '');
     }
     rrSaveLocal(db);
-    if (RUIRO_SCRIPT_URL) {
-      rrPost({action: 'uploadVanBan', ...vb, trang_thai: 'da_duyet'}).catch(() => {});
-      const rows = db.hoadon.filter(h => h.ma_vb === vb.ma_vb);
-      if (rows.length) rrPost({action: 'uploadHoaDon', ma_vb: vb.ma_vb, rows}).catch(() => {});
-    }
-    alert('Đã duyệt. Tra cứu MST trên mọi máy sẽ thấy (sau khi sheet cập nhật).');
+    alert('Đã đánh dấu trên máy này. Máy chủ duyệt thì tra cứu mới hiện.');
     rrTabList(ct);
   }));
 
