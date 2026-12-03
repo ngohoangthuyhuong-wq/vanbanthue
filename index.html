@@ -1390,7 +1390,28 @@ const DOCS = [
      'Hệ quả: phạt nộp chậm, không nộp BCTC (Điều 12) nay tính thẳng theo mức tổ chức — chậm dưới 3 tháng 5–10 triệu, chậm từ 3 tháng 10–20 triệu, không nộp 40–50 triệu đồng.',
      'Mức phạt tiền tối đa (khoản 1 Điều 6) không thuộc phần sửa đổi: 50 triệu đồng với cá nhân, 100 triệu đồng với tổ chức.'],
  viec:['Rà soát sai sót kế toán của các năm trước: vi phạm đang thực hiện (chưa khắc phục) vẫn có thể bị xử phạt.','Lưu đủ hồ sơ chứng minh thời điểm đã khắc phục sai sót.'],
- lq:['nd-41-2018','luat-ketoan']},
+ lq:['nd-41-2018','luat-ketoan','nd-68-2025']},
+
+{id:'nd-68-2025', so:'68/2025/NĐ-CP', loai:'Nghị định', ten:'Sửa đổi, bổ sung một số điều của Nghị định 118/2021/NĐ-CP quy định chi tiết thi hành Luật Xử lý vi phạm hành chính', cq:'Chính phủ', bh:'2025-03-18', hl:'2025-05-02', lv:['xuphat'],
+ sua:['NĐ 190/2025/NĐ-CP (hiệu lực 01/7/2025)'],
+ tt:'Sửa NĐ 118/2021 về cách tính mức phạt tiền khi có tình tiết tăng nặng, giảm nhẹ, và về thẩm quyền xử phạt, tạm giữ tang vật, phương tiện. Nghị định xử phạt của từng lĩnh vực nếu có nguyên tắc riêng thì áp dụng nghị định đó.',
+ dc:['Không có tình tiết: mức phạt cụ thể là mức trung bình của khung.',
+     '01 tình tiết giảm nhẹ: trên mức tối thiểu đến dưới mức trung bình. Từ 02 tình tiết giảm nhẹ: mức tối thiểu của khung.',
+     '01 tình tiết tăng nặng: trên mức trung bình đến dưới mức tối đa. Từ 02 tình tiết tăng nặng: mức tối đa của khung.',
+     'Vừa có tăng nặng vừa có giảm nhẹ thì trừ một tình tiết tăng nặng với một tình tiết giảm nhẹ.',
+     'Thuế, hóa đơn vẫn theo nguyên tắc riêng của NĐ 125/2020 (mỗi tình tiết ±10% mức trung bình). Kế toán không có nguyên tắc riêng nên dùng nguyên tắc này.'],
+ viec:['Khi lập quyết định xử phạt kế toán, ghi rõ số tình tiết sau khi bù trừ và khoảng mức phạt tương ứng.'],
+ lq:['nd-41-2018','nd-125-2020','nd-190-2025']},
+
+{id:'nd-190-2025', so:'190/2025/NĐ-CP', loai:'Nghị định', ten:'Sửa đổi Nghị định 118/2021/NĐ-CP (đã sửa bởi NĐ 68/2025) và Nghị định 120/2021/NĐ-CP về xử lý vi phạm hành chính', cq:'Chính phủ', bh:'2025-07-01', hl:'2025-07-01', lv:['xuphat'],
+ tt:'Sửa tiếp NĐ 118/2021 sau NĐ 68/2025, đồng thời sửa NĐ 120/2021 về biện pháp xử lý hành chính giáo dục tại xã, phường, thị trấn. Bổ sung xử lý vi phạm trên môi trường điện tử và cách gửi quyết định xử phạt.',
+ dc:['Bổ sung xử lý vi phạm hành chính trên môi trường điện tử.',
+     'Trưởng đoàn thanh tra, kiểm tra xử phạt trong phạm vi và thời hạn cuộc thanh tra, kiểm tra; hết thời hạn mà chưa ra quyết định thì chuyển người có thẩm quyền.',
+     'Chuyển biên bản vi phạm cho người có thẩm quyền xử phạt trong 02 ngày làm việc; vùng sâu, vùng xa, biên giới, miền núi, hải đảo đi lại khó khăn thì không quá 05 ngày làm việc.',
+     'Gửi quyết định xử phạt bằng giao trực tiếp, bưu chính bảo đảm, phương thức điện tử hoặc niêm yết công khai 07 ngày làm việc tại UBND cấp xã.',
+     'Biểu mẫu đã in theo NĐ 118/2021 (sửa bởi NĐ 68/2025) được dùng song song đến hết 15/8/2025.'],
+ viec:['Cập nhật mẫu biên bản, quyết định xử phạt theo biểu mẫu mới sau 15/8/2025.'],
+ lq:['nd-68-2025','nd-125-2020','nd-41-2018']},
 
 /* ================= QUẢN LÝ THUẾ ================= */
 {id:'luat-qlt-2025', so:'108/2025/QH15', loai:'Luật', ten:'Luật Quản lý thuế', cq:'Quốc hội', bh:'2025-12-10', hl:'2026-07-01', lv:['qlt'],
@@ -3701,7 +3722,7 @@ function renderXuPhat(main){
   main.innerHTML = `<div class="page">
     <div class="page-head">
       <div><h1>Cẩm nang Xử phạt Thuế, Hóa đơn & Kế toán</h1><p>Tra cứu khung phạt tiền và biện pháp khắc phục theo Nghị định 125/2020/NĐ-CP (sửa đổi bởi NĐ 310/2025, NĐ 291/2026) và Nghị định 41/2018/NĐ-CP (sửa đổi bởi NĐ 132/2026). Kết quả là ước tính để tham khảo, không thay quyết định xử phạt.</p></div>
-      <div class="actions"><button type="button" class="btn" data-open="nd-125-2020">Xem NĐ 125/2020</button><button type="button" class="btn" data-open="nd-41-2018">Xem NĐ 41/2018</button></div>
+      <div class="actions"><button type="button" class="btn" data-open="nd-125-2020">Xem NĐ 125/2020</button><button type="button" class="btn" data-open="nd-41-2018">Xem NĐ 41/2018</button><button type="button" class="btn" data-open="nd-68-2025">Xem NĐ 68/2025</button></div>
     </div>
 
     <section class="panel" style="margin-bottom:20px">
@@ -3714,7 +3735,7 @@ function renderXuPhat(main){
             <div class="field"><label for="xpGiam">Số tình tiết giảm nhẹ</label><select id="xpGiam">${optN()}</select></div>
             <div class="field"><label for="xpTang">Số tình tiết tăng nặng</label><select id="xpTang">${optN()}</select></div>
           </div>
-          <p class="small muted" style="margin:0">Thuế, hóa đơn (NĐ 125): mỗi tình tiết giảm hoặc tăng 10% mức trung bình của khung. Kế toán (NĐ 41): 01 tình tiết thì mức phạt nằm giữa mức trung bình và mức tối thiểu/tối đa; từ 02 tình tiết thì áp mức tối thiểu/tối đa.</p>
+          <p class="small muted" style="margin:0">Thuế, hóa đơn (NĐ 125): mỗi tình tiết giảm hoặc tăng 10% mức trung bình của khung. Kế toán (NĐ 41): theo NĐ 68/2025, 01 tình tiết thì mức phạt nằm giữa mức trung bình và mức tối thiểu/tối đa; từ 02 tình tiết thì áp mức tối thiểu/tối đa.</p>
         </form>
         <div class="result" id="xpCalcOut"></div>
       </div>
