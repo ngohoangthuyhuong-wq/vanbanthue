@@ -1489,7 +1489,7 @@ const DOCS = [
      'Từ 16/01/2026 (NĐ 310/2025): lập hóa đơn không đúng thời điểm phạt theo số lượng hóa đơn, cao nhất 50–70 triệu đồng (từ 100 số); không lập hóa đơn khi bán hàng cao nhất 60–80 triệu đồng (từ 50 số).',
      'Từ 21/7/2026 (NĐ 291/2026): bổ sung Điều 19a phạt 10–100 triệu đồng với vi phạm cung cấp thông tin phục vụ trao đổi thông tin thuế theo điều ước quốc tế.',
      'Mức phạt tại Chương II là mức cho tổ chức; cá nhân, hộ kinh doanh bằng 1/2.',
-     'Từ 16/01/2026 (điểm d khoản 4 Điều 7, sửa bởi NĐ 310/2025), với vi phạm thủ tục thuế, hóa đơn và Điều 19: không có tình tiết thì phạt mức trung bình; 01 tình tiết giảm nhẹ thì giảm 10% mức trung bình, 01 tình tiết tăng nặng thì tăng 10% mức trung bình; từ 02 tình tiết giảm nhẹ thì mức tối thiểu, từ 02 tình tiết tăng nặng thì mức tối đa.',
+     'Từ 16/01/2026, với vi phạm thủ tục thuế, hóa đơn và Điều 19: bù trừ một tình tiết giảm nhẹ với một tình tiết tăng nặng (điểm b khoản 4 Điều 7, Nghị định 310 không sửa điểm này), rồi áp điểm d khoản 4 (sửa bởi NĐ 310). Không còn tình tiết thì mức trung bình; còn 01 tình tiết thì giảm hoặc tăng 10% mức trung bình; còn từ 02 tình tiết cùng phía thì mức tối thiểu hoặc tối đa. Tình tiết đã dùng để chọn khung phạt thì không dùng lại.',
      'Tiền chậm nộp tính riêng 0,03%/ngày, không phải tiền phạt.'],
  viec:['Tự rà soát, khai bổ sung trước khi có quyết định kiểm tra để giảm rủi ro bị phạt.'],
  lq:['nd-310-2025','luat-qlt-2025','nd-254-2026']},
@@ -1501,7 +1501,7 @@ const DOCS = [
  dc:['Bổ sung các trường hợp bất khả kháng: thiên tai, thảm họa, dịch bệnh, hỏa hoạn, tai nạn bất ngờ, chiến tranh, bạo loạn, đình công, hoặc sự kiện khách quan không lường trước được mà người nộp thuế đã áp dụng mọi biện pháp cần thiết vẫn không khắc phục được.',
      'Khai sai nhiều chỉ tiêu trên cùng một hồ sơ thuế chỉ bị phạt một hành vi có khung tiền phạt cao nhất. Nếu vừa thuộc thủ tục thuế vừa thuộc Điều 16 hoặc Điều 17 thì chỉ phạt theo Điều 16 hoặc Điều 17.',
      'Nhiều hành vi lập hóa đơn không đúng thời điểm, hoặc nhiều hành vi không lập hóa đơn, còn trong thời hiệu và xử phạt trong một vụ thì chỉ phạt một hành vi theo số lượng hóa đơn tại khoản 2 hoặc khoản 3 Điều 24.',
-     'Với vi phạm thủ tục thuế, hóa đơn và hành vi tại Điều 19: mức phạt cụ thể là mức trung bình của khung. 01 tình tiết giảm nhẹ thì giảm 10% mức trung bình; 01 tình tiết tăng nặng thì tăng 10% mức trung bình. Từ 02 tình tiết giảm nhẹ thì mức tối thiểu; từ 02 tình tiết tăng nặng thì mức tối đa.',
+     'Với vi phạm thủ tục thuế, hóa đơn và hành vi tại Điều 19: trước hết bù trừ một tình tiết giảm nhẹ với một tình tiết tăng nặng (điểm b khoản 4 Điều 7, Nghị định 310 không sửa). Số còn lại: không còn thì mức trung bình; còn 01 thì giảm hoặc tăng 10% mức trung bình; còn từ 02 cùng phía thì mức tối thiểu hoặc tối đa (điểm d khoản 4 Điều 7). Tình tiết đã dùng để xác định khung phạt thì không tính lại.',
      'Lập hóa đơn không đúng thời điểm khi bán hàng, không làm chậm nghĩa vụ thuế: từ 100 số hóa đơn thì phạt tổ chức 50–70 triệu đồng. Không lập hóa đơn khi bán hàng từ 50 số thì phạt tổ chức 60–80 triệu đồng.',
      'Cho, bán hóa đơn: phạt tiền từ 20 triệu đến 50 triệu đồng (khoản 2 Điều 22).'],
  viec:['Khi ra quyết định xử phạt từ 16/01/2026, đếm tình tiết sau khi xác định hành vi rồi áp mức tối thiểu hoặc tối đa nếu có từ 02 tình tiết cùng phía.',
@@ -3729,20 +3729,20 @@ function renderTaiKhoan(main, params){
    CẨM NANG XỬ PHẠT THUẾ, HÓA ĐƠN & KẾ TOÁN
    ========================================================= */
 /* Mức phạt cụ thể theo tình tiết.
-   NĐ 125/2020 sửa bởi NĐ 310/2025, điểm d khoản 4 Điều 7, với thủ tục thuế, hóa đơn và Điều 19: mức trung bình; 01 tình tiết ±10% mức trung bình; từ 02 tình tiết cùng phía thì mức tối thiểu hoặc tối đa.
+   NĐ 125/2020: điểm b khoản 4 Điều 7 bù trừ một đổi một. Điểm d khoản 4 (sửa bởi NĐ 310/2025) áp cho số còn lại, với thủ tục thuế, hóa đơn và Điều 19: mức trung bình; còn 01 tình tiết thì ±10% mức trung bình; còn từ 02 tình tiết cùng phía thì mức tối thiểu hoặc tối đa.
    NĐ 41/2018 (kế toán): nguyên tắc chung (NĐ 118/2021 sửa đổi bởi NĐ 68/2025) — 01 tình tiết: giữa mức trung bình và tối thiểu/tối đa; từ 02 tình tiết: mức tối thiểu/tối đa. */
 function mucPhatCuThe(luat, min, max, giam, tang){
   if(!max) return {phat:0, ghi:'Hình thức phạt cảnh cáo.'};
   const mid = (min + max) / 2, net = tang - giam;
   const bu = giam && tang ? ` Đã giảm trừ ${Math.min(giam, tang)} tình tiết tăng nặng với giảm nhẹ.` : '';
   if(luat === '125'){
-    const can = ' (điểm d khoản 4 Điều 7 NĐ 125/2020, sửa bởi NĐ 310/2025).';
-    if(giam > 0 && tang > 0) return {phat:mid, tu:min, den:max, ghi:'Vừa có tình tiết giảm nhẹ vừa có tăng nặng. Nghị định 310/2025 nêu riêng từng phía, không nêu cách bù trừ — đối chiếu toàn văn trước khi chốt một số tiền.' + can};
-    if(giam >= 2) return {phat:min, ghi:'Từ 02 tình tiết giảm nhẹ: mức tối thiểu của khung' + can};
-    if(tang >= 2) return {phat:max, ghi:'Từ 02 tình tiết tăng nặng: mức tối đa của khung' + can};
-    if(giam === 1) return {phat:Math.max(min, mid * 0.9), ghi:'01 tình tiết giảm nhẹ: giảm 10% mức trung bình của khung' + can};
-    if(tang === 1) return {phat:Math.min(max, mid * 1.1), ghi:'01 tình tiết tăng nặng: tăng 10% mức trung bình của khung' + can};
-    return {phat:mid, ghi:'Mức trung bình của khung' + can};
+    const can = ' Căn cứ điểm b và điểm d khoản 4 Điều 7 NĐ 125/2020; điểm d sửa bởi NĐ 310/2025.';
+    const bu = (giam && tang) ? ` Đã bù trừ ${Math.min(giam, tang)} tình tiết giảm nhẹ với tăng nặng.` : '';
+    if(net <= -2) return {phat:min, ghi:'Sau khi bù trừ còn từ 02 tình tiết giảm nhẹ: mức tối thiểu của khung.' + bu + can};
+    if(net >= 2) return {phat:max, ghi:'Sau khi bù trừ còn từ 02 tình tiết tăng nặng: mức tối đa của khung.' + bu + can};
+    if(net === -1) return {phat:Math.max(min, mid * 0.9), ghi:'Sau khi bù trừ còn 01 tình tiết giảm nhẹ: giảm 10% mức trung bình của khung.' + bu + can};
+    if(net === 1) return {phat:Math.min(max, mid * 1.1), ghi:'Sau khi bù trừ còn 01 tình tiết tăng nặng: tăng 10% mức trung bình của khung.' + bu + can};
+    return {phat:mid, ghi:'Mức trung bình của khung.' + bu + can};
   }
   if(net === 0) return {phat:mid, ghi:'Mức trung bình của khung.' + bu};
   if(net === -1) return {phat:(min + mid) / 2, tu:min, den:mid, ghi:'Có 01 tình tiết giảm nhẹ: mức phạt trong khoảng trên mức tối thiểu đến dưới mức trung bình của khung.' + bu};
@@ -3771,7 +3771,7 @@ function renderXuPhat(main){
             <div class="field"><label for="xpGiam">Số tình tiết giảm nhẹ</label><select id="xpGiam">${optN()}</select></div>
             <div class="field"><label for="xpTang">Số tình tiết tăng nặng</label><select id="xpTang">${optN()}</select></div>
           </div>
-          <p class="small muted" style="margin:0">Thuế, hóa đơn (NĐ 125, sửa bởi NĐ 310/2025, từ 16/01/2026): không tình tiết thì mức trung bình; 01 tình tiết thì ±10% mức trung bình; từ 02 tình tiết cùng phía thì mức tối thiểu hoặc tối đa. Kế toán (NĐ 41): theo NĐ 68/2025, 01 tình tiết thì mức phạt nằm giữa mức trung bình và mức tối thiểu/tối đa; từ 02 tình tiết thì áp mức tối thiểu/tối đa.</p>
+          <p class="small muted" style="margin:0">Thuế, hóa đơn (từ 16/01/2026): bù trừ một tình tiết giảm nhẹ với một tình tiết tăng nặng, rồi tính trên số còn lại — không còn thì mức trung bình, còn 01 thì ±10% mức trung bình, còn từ 02 cùng phía thì mức tối thiểu hoặc tối đa. Tình tiết đã dùng để chọn khung thì không nhập lại. Kế toán (NĐ 41): theo NĐ 68/2025, 01 tình tiết thì mức phạt nằm giữa mức trung bình và mức tối thiểu/tối đa; từ 02 tình tiết thì áp mức tối thiểu/tối đa.</p>
         </form>
         <div class="result" id="xpCalcOut"></div>
       </div>
