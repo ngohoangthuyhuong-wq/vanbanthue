@@ -4756,6 +4756,7 @@ function renderRuiRo(main) {
     rrShowTab(t.dataset.tab, main);
   }));
   rrShowTab('search', main);
+  rrHostBadge(main);
   if (parseHash().params.get('xem') === '4884') rrOpenView(rrPublicHref('ruiro/xem/4884.pdf'));
   rrLoadStatic().then(d => {
     const btn = main.querySelector('.rr-tab[data-tab="list"]');
@@ -4763,6 +4764,24 @@ function renderRuiRo(main) {
   }).catch(() => {});
 }
 
+/* Máy tác giả: báo có văn bản khách up đang chờ duyệt */
+function rrHostBadge(main) {
+  rrApi('listChoDuyet', {mid: getMachineId()}).then(r => {
+    if (!r || r.ok !== true) return;
+    const n = (r.groups || []).length;
+    const btn = main.querySelector('.rr-tab[data-tab="list"]');
+    if (!n || !btn) return;
+    const old = main.querySelector('#rrHostBell'); if (old) old.remove();
+    const bar = document.createElement('div');
+    bar.id = 'rrHostBell';
+    bar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff3e0;border:2px solid #fb8c00;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-weight:600;color:#e65100';
+    bar.innerHTML = '<span>🔔 Có <b>' + n + '</b> văn bản khách up đang chờ chị duyệt</span><button type="button" class="btn sm primary">Xem & duyệt</button>';
+    bar.querySelector('button').addEventListener('click', () => { btn.click(); });
+    const tabsEl = main.querySelector('.rr-tabs');
+    tabsEl.parentNode.insertBefore(bar, tabsEl);
+    btn.insertAdjacentHTML('beforeend', ' <span style="background:#d32f2f;color:#fff;border-radius:10px;padding:0 7px;font-size:.8rem">' + n + ' chờ duyệt</span>');
+  }).catch(() => {});
+}
 function rrShowTab(tab, main) {
   const ct = $('#rrContent', main);
   switch(tab) {
@@ -5329,7 +5348,10 @@ function rrTabUpload(ct) {
       saved.push(vb);
     });
     rrSaveLocal(db);
-    if(RUIRO_SCRIPT_URL) saved.forEach(vb => rrPost({action:'uploadVanBan', ...vb}).catch(() => {}));
+    const pdfErr = msg.innerHTML.indexOf('❌') >= 0 ? msg.innerHTML : '';
+    msg.innerHTML = '<p>⏳ Đang gửi lên máy chủ...</p>';
+    let upFail = saved.length;
+    if(RUIRO_SCRIPT_URL){ const rs = await Promise.all(saved.map(vb => rrPost({action:'uploadVanBan', ...vb}).then(r => !!(r && r.ok)).catch(() => false))); upFail = rs.filter(x => !x).length; }
     ct._rrCos = [];
     ct._rrMeta = {soVb:'', ngay:'', donVi:'', mst:'', tenDn:'', trichYeu:''};
     ['rrHandSoVb','rrHandTrich','rrHandNgay','rrHandDonVi','rrHandList'].forEach(id => { const el = $('#' + id, ct); if (el) el.value = ''; });
@@ -5340,7 +5362,9 @@ function rrTabUpload(ct) {
     rrShowExtracted(ct, []);
 
     const skipped = rows.length - fresh.length;
-    msg.innerHTML = '<p style="color:#2e7d32">✅ Đã lưu <b>' + fresh.length + '</b> doanh nghiệp của văn bản <b>' + esc(soVb) + '</b>.' + (skipped ? ' Bỏ qua ' + skipped + ' MST đã có.' : '') + '</p>';
+    msg.innerHTML = pdfErr + (upFail
+      ? '<p style="color:#d32f2f">❌ Chưa gửi được ' + upFail + '/' + fresh.length + ' doanh nghiệp lên máy chủ (mạng hoặc máy chủ lỗi). Danh sách mới chỉ lưu trên máy này — bạn up lại sau hoặc báo tác giả.</p>'
+      : '<p style="color:#2e7d32">✅ Đã gửi lên máy chủ <b>' + fresh.length + '</b> doanh nghiệp của văn bản <b>' + esc(soVb) + '</b>. Văn bản sẽ hiện cho mọi người sau khi tác giả duyệt.' + (skipped ? ' Bỏ qua ' + skipped + ' MST đã có.' : '') + '</p>');
     const nguoi = $('#rrNguoiUp', ct);
     if (nguoi) nguoi.value = '';
   });
@@ -5437,7 +5461,7 @@ function rrTabInvoices(ct) {
     preview.innerHTML = html;
   });
 
-  $('#rrSaveHd', ct).addEventListener('click', () => {
+  $('#rrSaveHd', ct).addEventListener('click', async () => {
     const maVb = $('#rrHdVb', ct).value;
     const msg = $('#rrHdMsg', ct);
     if(!maVb) { msg.innerHTML = '<p style="color:#d32f2f">Chọn văn bản gốc trước.</p>'; return; }
@@ -5448,11 +5472,12 @@ function rrTabInvoices(ct) {
     rows.forEach(r => { r.ma_vb = maVb; db.hoadon.push(r); });
     rrSaveLocal(db);
 
-    if(RUIRO_SCRIPT_URL) {
-      rrPost({action:'uploadHoaDon', ma_vb: maVb, rows}).catch(() => {});
-    }
+    msg.innerHTML = '<p>⏳ Đang gửi lên máy chủ...</p>';
+    const hdOk = RUIRO_SCRIPT_URL ? await rrPost({action:'uploadHoaDon', ma_vb: maVb, rows}).then(r => !!(r && r.ok)).catch(() => false) : false;
 
-    msg.innerHTML = '<p style="color:#2e7d32">✅ Đã lưu <b>' + rows.length + '</b> hóa đơn. Tổng dữ liệu: ' + db.hoadon.length + ' hóa đơn từ ' + db.vanban.length + ' văn bản.</p>';
+    msg.innerHTML = hdOk
+      ? '<p style="color:#2e7d32">✅ Đã gửi lên máy chủ <b>' + rows.length + '</b> hóa đơn. Hóa đơn sẽ hiện cho mọi người sau khi tác giả duyệt văn bản gốc.</p>'
+      : '<p style="color:#d32f2f">❌ Chưa gửi được hóa đơn lên máy chủ (mạng hoặc máy chủ lỗi). Dữ liệu mới chỉ lưu trên máy này — bạn thử lại sau hoặc báo tác giả.</p>';
     $('#rrHdData', ct).value = '';
     $('#rrHdPreview', ct).innerHTML = '';
   });
