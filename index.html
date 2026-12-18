@@ -4104,10 +4104,16 @@ function licState(){
     else if(sc > 0){ L.hw = hw; licSave(L); } }
   return (_lic = L);
 }
+/* Mã KH1-… do tác giả cấp từ máy chủ (app Cấp key): kiểm tra lại ngầm mỗi lần mở, mã bị thu hồi thì khóa */
+function licKh1Recheck(L){
+  if(licKh1Recheck.done) return; licKh1Recheck.done = 1;
+  setTimeout(() => { rrAskLic(L.kh1.key, L.id).then(r => { if(r && r.ok === false && r.why === 'wrong'){ delete L.kh1; licSave(L); location.reload(); } }); }, 3000);
+}
 function licCheck(){
   const L = licState();
   if(LIC_MO_HAN.includes(licFmt(licClean(L.id)))) return {mode:'full', id:L.id};
   { const hh = parseD(LIC_MO_HAN_HAN[licFmt(licClean(L.id))]); if(hh && TODAY < hh) return {mode:'full', id:L.id, exp:hh}; }
+  if(L.kh1 && L.kh1.key){ licKh1Recheck(L); const ke = parseD(L.kh1.exp); if(!ke || TODAY < ke) return {mode:'full', id:L.id, exp:ke || undefined}; return {mode:'locked', id:L.id, why:'expired', exp:ke}; }
   if(L.key){ const k = licVerify(L.id, L.key); if(k.ok && !(k.expDate && TODAY >= k.expDate)) return {mode:'full', id:L.id, exp:k.expDate}; if(k.ok && k.expDate) return {mode:'locked', id:L.id, why:'expired', exp:k.expDate}; }
   const start = parseD(L.start) || TODAY, last = parseD(L.last) || TODAY;
   if(TODAY > last){ L.last = iso(TODAY); licSave(L); }
@@ -4145,7 +4151,7 @@ function licPanel(st, locked){
     ${st.mode === 'full' ? '' : `<div class="lic-price">Giá bản quyền: <b>${esc(GIA_BAN_QUYEN)}</b></div>` + licQr(st.id)}
     <div class="lic-people">${AUTHORS.map(a => `<div class="lic-person"><span>${esc(a.vai)}</span><b>${esc(a.ten)}</b><em>SĐT/Zalo ${esc(a.sdtHien)}</em><div class="lic-pbtn"><a class="btn sm seal" href="tel:${a.sdt}">Gọi</a><a class="btn sm" href="https://zalo.me/${a.sdt}" target="_blank" rel="noopener">Nhắn Zalo</a></div></div>`).join('')}</div>
     ${st.mode === 'full' ? '' : `<p class="small" style="margin:0 0 12px">Cách xin key: gửi <b>mã máy</b> ở trên qua Zalo cho tác giả, sau khi thanh toán sẽ nhận key và dán vào ô bên dưới. <button class="btn sm" type="button" id="licMsg" style="margin-top:6px">Sao chép tin nhắn xin key (dán vào Zalo)</button></p>`}
-    ${st.mode === 'full' ? '' : `<form class="lic-form" id="licForm"><label for="licKey">Key kích hoạt (75 ký tự)</label><div class="lic-row lic-row-key"><textarea id="licKey" rows="3" autocomplete="off" spellcheck="false" placeholder="Dán nguyên key nhận được: XXXXX-XXXXX-… (15 nhóm)" maxlength="140" required></textarea><button class="btn primary" type="submit">Kích hoạt</button></div><p class="lic-err" id="licErr" role="alert"></p></form>`}
+    ${st.mode === 'full' ? '' : `<form class="lic-form" id="licForm"><label for="licKey">Key kích hoạt (75 ký tự)</label><div class="lic-row lic-row-key"><textarea id="licKey" rows="3" autocomplete="off" spellcheck="false" placeholder="Dán nguyên key nhận được: KH1-… hoặc XXXXX-XXXXX-… (15 nhóm)" maxlength="140" required></textarea><button class="btn primary" type="submit">Kích hoạt</button></div><p class="lic-err" id="licErr" role="alert"></p></form>`}
     <p class="small muted">🔒 Key được ký số bằng khóa bí mật của tác giả và gắn với mã máy — không làm giả được, không dùng được trên máy khác. ${DESK ? 'Mã máy gắn với máy tính Windows này: cập nhật phần mềm không làm đổi mã máy; cài lại Windows hoặc đổi máy thì liên hệ tác giả để cấp lại.' : 'Nếu xóa dữ liệu trình duyệt, đổi trình duyệt hoặc đổi máy, mã máy đổi theo — liên hệ tác giả để cấp lại.'} Tác giả: ${esc(AUTHOR_TEN)}.</p>
   </div>`;
 }
@@ -4155,7 +4161,15 @@ function bindLic(root, st){
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Đã sao chép tin nhắn — dán vào Zalo để gửi', 3500), () => toast(t, 8000)); });
   $('#licCopy', root).addEventListener('click', () => { const t = st.id; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Đã sao chép mã máy ' + t), () => toast('Mã máy: ' + t, 5000)); });
   const f = $('#licForm', root); if(!f) return;
-  f.addEventListener('submit', e => { e.preventDefault(); const v = licActivate($('#licKey', root).value);
+  f.addEventListener('submit', async e => { e.preventDefault(); const raw = $('#licKey', root).value;
+    if(/^\s*KH1/i.test(raw)){ const L = licState(); const k = licCleanKey(raw); $('#licErr', root).textContent = 'Đang kiểm tra mã…';
+      const r = await rrAskLic(k, L.id);
+      if(!r.ok){ $('#licErr', root).textContent = rrLicMsg(r); $('#licKey', root).focus(); return; }
+      const ex = String(r.exp || '').replace(/\D/g, '');
+      const ed = ex.length === 8 ? new Date(+ex.slice(0, 4), +ex.slice(4, 6) - 1, +ex.slice(6, 8) + 1) : null;
+      L.kh1 = {key: k, exp: ed ? iso(ed) : ''}; licSave(L);
+      flashAfterReload(ed ? 'Đã kích hoạt, dùng đến hết ngày ' + fmtD(addDays(ed, -1)) : 'Đã kích hoạt bản quyền vĩnh viễn — cảm ơn bạn!'); reloadApp(); return; }
+    const v = licActivate(raw);
     if(!v.ok){ $('#licErr', root).textContent = v.why; $('#licKey', root).focus(); return; }
     flashAfterReload(v.expDate ? 'Đã kích hoạt, dùng đến hết ngày ' + fmtD(addDays(v.expDate, -1)) : 'Đã kích hoạt bản quyền vĩnh viễn — cảm ơn bạn!'); reloadApp(); });
 }
