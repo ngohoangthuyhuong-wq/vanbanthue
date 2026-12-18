@@ -4779,7 +4779,11 @@ function rrHostBadge(main) {
     bar.querySelector('button').addEventListener('click', () => { btn.click(); });
     const tabsEl = main.querySelector('.rr-tabs');
     tabsEl.parentNode.insertBefore(bar, tabsEl);
-    btn.insertAdjacentHTML('beforeend', ' <span style="background:#d32f2f;color:#fff;border-radius:10px;padding:0 7px;font-size:.8rem">' + n + ' chờ duyệt</span>');
+    const tag = document.createElement('span');
+    tag.style.cssText = 'align-self:center;background:#d32f2f;color:#fff;border-radius:10px;padding:2px 8px;font-size:.8rem;font-weight:700;cursor:pointer';
+    tag.textContent = n + ' chờ duyệt';
+    tag.addEventListener('click', () => btn.click());
+    btn.insertAdjacentElement('afterend', tag);
   }).catch(() => {});
 }
 function rrShowTab(tab, main) {
